@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.16.0** — Spend directly from reserved goal money. See each goal’s target, already spent, saved money left and amount still to save. Goal payments debit the account once without counting towards ordinary weekly/monthly expenses or limits. See [release notes](guide/RELEASE-1.16.md).
+**Current release: 1.17.0** — A quieter system-font layout, clean white/night/frosted palettes, collapsed goal details, and local Bank SMS amount review. No bank connection or background SMS reading. Existing data is preserved. See [release notes](guide/RELEASE-1.17.md).
 
 # Dirhaya · درهايا
 
