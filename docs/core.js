@@ -86,9 +86,9 @@ function nextOccurrence(r){
  const result=localDate(next);if(!validDate(result)||result<=r.nextDate)fail('The recurring date is outside the supported range.');return result;
 }
 function dueRecurring(state,today=localDate()){return (state.recurring||[]).filter(r=>!r.paused&&r.nextDate<=today).sort((a,b)=>a.nextDate.localeCompare(b.nextDate)||a.name.localeCompare(b.name))}
-const UNDO_COLLECTIONS=['accounts','cards','transactions','goals','recurring','investmentSales'];
+const UNDO_COLLECTIONS=['accounts','cards','transactions','goals','recurring','investmentSales','smsDrafts','smsSeen'];
 const UNDO_SETTINGS=['defaultPayment','trackingFrom','trackingStartedAt'];
-function isMoneyAction(type){return /^(account|card|transaction|goal|holding|recurring)\./.test(type)}
+function isMoneyAction(type){return /^(account|card|transaction|goal|holding|recurring|sms)\./.test(type)}
 function changeLabel(action){const labels={'account.archive':'Account removed from active list','account.reopen':'Account reopened','transaction.add':'Entry added','transaction.edit':'Entry edited','transaction.delete':'Entry deleted','transaction.split':'Entry split','transaction.explain':'Unexplained amount categorised','account.check':'Balance checked','account.reconcile':'Balance corrected','recurring.record':'Recurring entry recorded','recurring.match':'Existing entry linked','recurring.skip':'Recurring occurrence skipped','holding.add':'Holding added','holding.edit':'Holding valuation changed','holding.sell':'Holding sold','holding.sell-part':'Partial holding sale recorded','goal.spend':'Goal payment recorded','goal.allocate':'Money reserved for a goal','goal.release':'Goal money released','goal.move':'Goal money moved'};return labels[action.type]||({'add':'Added','save':'Saved','edit':'Edited','delete':'Deleted','remove':'Removed'}[action.type.split('.')[1]]||'Changed')+' '+action.type.split('.')[0]}
 function recordChange(before,after,action){
  const changes=[];for(const collection of UNDO_COLLECTIONS){const old=before[collection]||[],next=after[collection]||[],oldMap=new Map(old.map(x=>[x.id,x])),nextMap=new Map(next.map(x=>[x.id,x]));for(const id of new Set([...oldMap.keys(),...nextMap.keys()])){const a=oldMap.get(id)||null,b=nextMap.get(id)||null;if(JSON.stringify(a)!==JSON.stringify(b))changes.push({collection,id,before:a,after:b,index:Math.max(0,old.findIndex(x=>x.id===id))})}}
@@ -156,6 +156,7 @@ function apply(state,action,{recordUndo=true}={}){
   }
   case 'card.delete':{if((s.favourites||[]).some(f=>f.card===action.id))fail('Remove favourites using this card first.');if((s.recurring||[]).some(r=>r.card===action.id))fail('Remove recurring entries using this card first.');if(s.settings.defaultPayment==='card:'+action.id)s.settings.defaultPayment='';if(!s.cards.some(c=>c.id===action.id))fail('Card not found.');if(s.transactions.some(t=>t.card===action.id))fail('This card has recorded spending. Keep it to preserve your history.');s.cards=s.cards.filter(c=>c.id!==action.id);break}
   case 'transaction.add':case 'transaction.edit':{
+   if(action.smsDraft){const d=(s.smsDrafts||[]).find(d=>d.id===action.smsDraft);if(!d||action.type!=='transaction.add')fail('This pending item was already handled.');if(!['expense','income','transfer'].includes(action.kind))fail('Choose expense, income or transfer.');s.smsDrafts=s.smsDrafts.filter(x=>x.id!==d.id)}
    if(action.type==='transaction.edit'&&isGoalSpending(s.transactions.find(t=>t.id===action.id)||{}))fail('Delete this goal payment to restore its savings, then record the corrected payment.');
    if(action.type==='transaction.edit'&&s.transactions.find(t=>t.id===action.id)?.holdingEvent)fail('Use the portfolio holding to update this investment record.');
    const a=getAccount(action.account);if(!['expense','income','transfer','adjustment'].includes(action.kind))fail('Choose a transaction type.');
@@ -193,6 +194,12 @@ function apply(state,action,{recordUndo=true}={}){
   case 'goal.allocate':{
    const g=getGoal(action.id),a=getAccount(action.account),amount=cents(action.amount,{zero:false});if(goalSaved(g)+goalSpent(s,g.id)+amount>g.target)fail('That would save more than this goal’s target. Raise the target or save the remaining amount.');const source=getAccount(action.source||a.id);if(source.id!==a.id)s.transactions.push({id:uid(),type:'transfer',amount,account:source.id,to:a.id,date:localDate(),category:'Transfer',note:'Savings · '+g.name,created:Date.now()});g.allocations.push({id:uid(),account:a.id,amount,date:localDate(),created:Date.now()});assertReserves(s);break;
   }
+  case 'sms.capture':{
+   if(!Array.isArray(action.items)||!action.items.length||action.items.length>1000)fail('Choose between 1 and 1,000 pending amounts.');
+   s.smsDrafts=s.smsDrafts||[];s.smsSeen=s.smsSeen||[];
+   for(const x of action.items){if(typeof x.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(x.id)||!validDate(x.date)||x.date>localDate())fail('Invalid pending amount.');const amount=cents(x.amount,{zero:false});const existing=s.smsDrafts.find(d=>d.id===x.id);if(existing&&existing.amount!==amount)fail('An import identifier has conflicting amounts.');if(s.smsSeen.some(d=>d.id===x.id))continue;s.smsDrafts.push({id:x.id,amount,date:x.date,created:Date.now()});s.smsSeen.push({id:x.id})}break;
+  }
+  case 'sms.discard':{if(!(s.smsDrafts||[]).some(x=>x.id===action.id))fail('This pending item was already handled.');s.smsDrafts=s.smsDrafts.filter(x=>x.id!==action.id);break}
   case 'goal.spend':{
    const g=getGoal(action.id),a=getAccount(action.account),amount=cents(action.amount,{zero:false});
    if(!validDate(action.date)||action.date>localDate())fail('Use today or an earlier valid date.');
@@ -292,6 +299,8 @@ function validate(d){
  if(!Array.isArray(d.accounts)||!Array.isArray(d.cards)||d.cards.length>100||!Array.isArray(d.transactions)||!Array.isArray(d.goals)||d.accounts.length>100||d.transactions.length>50000||d.goals.length>200)fail('Invalid or oversized backup.');
  const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);const unique=items=>{const ids=new Set();for(const x of items){if(!x||!validId(x.id)||ids.has(x.id))fail('Invalid or duplicate record ID.');ids.add(x.id)}};
  unique(d.accounts);unique(d.cards);unique(d.transactions);unique(d.goals);const accounts=new Set(d.accounts.map(a=>a.id));const names=new Set();
+ if(d.smsDrafts!==undefined){if(!Array.isArray(d.smsDrafts)||d.smsDrafts.length>1000)fail('Too many pending amounts.');unique(d.smsDrafts);for(const x of d.smsDrafts){cents(x.amount,{zero:false});if(!validDate(x.date)||x.date>localDate()||!Number.isFinite(x.created)||Object.keys(x).some(k=>!['id','amount','date','created'].includes(k)))fail('Invalid pending amount.')}}
+ if(d.smsSeen!==undefined){if(!Array.isArray(d.smsSeen)||d.smsSeen.length>10000)fail('Too many SMS import identifiers.');unique(d.smsSeen);for(const x of d.smsSeen)if(Object.keys(x).length!==1)fail('Invalid SMS import identifier.')}
  if(d.investmentSales!==undefined){
   if(!Array.isArray(d.investmentSales)||d.investmentSales.length>50000)fail('Invalid investment sale history.');unique(d.investmentSales);
   for(const sale of d.investmentSales){if(!accounts.has(sale.account)||!validId(sale.holding)||!validDate(sale.date)||sale.date>localDate()||!Number.isFinite(sale.created))fail('Invalid investment sale.');cleanName(sale.name,'Company');shareQuantity(sale.quantity);shareQuantity(sale.remainingQuantity);for(const key of ['proceeds','costDisposed','valueDisposed','remainingCost','remainingValue'])cents(sale[key]);}

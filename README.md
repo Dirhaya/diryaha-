@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.17.0** — A quieter system-font layout, clean white/night/frosted palettes, collapsed goal details, and local Bank SMS amount review. No bank connection or background SMS reading. Existing data is preserved. See [release notes](guide/RELEASE-1.17.md).
+**Current release: 1.18.0** — Amount-only pending inbox, ADIB-shaped debit/credit parsing and a local Shortcuts queue-file importer. Classify as expense, transfer or income before recording. File selection remains manual; no background bank connection is installed. See [release notes](guide/RELEASE-1.18.md).
 
 # Dirhaya · درهايا
 
