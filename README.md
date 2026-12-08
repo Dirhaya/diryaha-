@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.19.0** — Open, unboxed Overview with quick expenses, money summary, weekly overview, charity and recent activity first. Four offline font styles and Warm sand, Soft grey, Sage and Night themes. Records are preserved. See [release notes](guide/RELEASE-1.19.md).
+**Current release: 1.19.1** — Glossy glass is available as a separate theme alongside Warm sand, Soft grey, Sage and Night, with the open dashboard and switchable fonts preserved. See [release notes](guide/RELEASE-1.19.1.md).
 
 # Dirhaya · درهايا
 
