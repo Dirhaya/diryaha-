@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.22.0** — A 3.4-second opening with the sapling, غرس and the verified Sheikh Zayed excerpt. Skippable, available offline, and compatible with Reduce Motion, setup and the device lock. See [release notes](guide/RELEASE-1.22.md).
+**Current release: 1.22.1** — The opening logo and quote fade out in place before the app appears. The 3.4-second timing, offline use, Reduce Motion and device lock remain supported. See [release notes](guide/RELEASE-1.22.1.md).
 
 # Dirhaya · درهايا
 

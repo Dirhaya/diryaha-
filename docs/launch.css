@@ -23,6 +23,7 @@ html.ghars-launching{overflow:hidden}
 #launch-screen .launch-skip{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:100px;min-height:44px;padding:8px 15px;border:0;border-radius:22px;background:transparent;color:#58664e;font:13px/1.4 system-ui,sans-serif;z-index:2;cursor:pointer}
 #launch-screen .launch-skip:focus-visible{outline:2px solid #526c44;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
+ #launch-screen{transition:opacity .35s cubic-bezier(.4,0,.2,1)}
  #launch-screen.is-playing .launch-stem{stroke-dasharray:1;stroke-dashoffset:1;animation:ghars-draw .65s cubic-bezier(.22,1,.36,1) both}
  #launch-screen.is-playing .launch-leaf{animation:ghars-leaf .65s cubic-bezier(.22,1,.36,1) both}
  #launch-screen.is-playing .launch-leaf-left{animation-delay:.16s}
@@ -30,14 +31,13 @@ html.ghars-launching{overflow:hidden}
  #launch-screen.is-playing .launch-name{animation:ghars-rise .65s .16s cubic-bezier(.22,1,.36,1) both}
  #launch-screen.is-playing .launch-latin{animation:ghars-rise .65s .28s cubic-bezier(.22,1,.36,1) both}
  #launch-screen.is-playing .launch-quote{animation:ghars-rise .55s .48s cubic-bezier(.22,1,.36,1) both}
- #launch-screen.is-leaving{animation:ghars-depart .35s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
+ #launch-screen.is-leaving{opacity:0;pointer-events:none}
 }
 #launch-screen.is-still,#launch-screen.is-still *{animation:none!important}
 #launch-screen.is-still .launch-stem{stroke-dashoffset:0!important}
 @keyframes ghars-draw{to{stroke-dashoffset:0}}
 @keyframes ghars-leaf{from{opacity:0;transform:scale(.7) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes ghars-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@keyframes ghars-depart{to{opacity:0}}
 @media(max-width:360px),(max-height:640px){
  #launch-screen{padding-top:calc(18px + env(safe-area-inset-top))}
  #launch-screen .launch-tree{width:65px;height:91px}

@@ -2,8 +2,11 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const source=fs.readFileSync(require.resolve('../public/launch.js'),'utf8');
 function environment(reduce=false){
  let now=0,sequence=0;const timers=new Map(),keys=new Map(),motionListeners=new Map();
- function element(){const classes=new Set(),listeners=new Map();return {hidden:true,inert:false,classList:{add(...s){s.forEach(x=>classes.add(x))},remove(...s){s.forEach(x=>classes.delete(x))},contains:s=>classes.has(s)},addEventListener:(n,f)=>listeners.set(n,f),removeEventListener:n=>listeners.delete(n),click(){listeners.get('click')?.()}}}
- const ids=Object.fromEntries(['launch-screen','launch-skip','app','assistant-dock','update-notice'].map(id=>[id,element()]));
+ function element(){const classes=new Set(),listeners=new Map();return {hidden:true,inert:false,style:{},remove(){this.removed=true},classList:{add(...s){s.forEach(x=>classes.add(x))},remove(...s){s.forEach(x=>classes.delete(x))},contains:s=>classes.has(s)},addEventListener:(n,f)=>listeners.set(n,f),removeEventListener:n=>listeners.delete(n),click(){listeners.get('click')?.()}}}
+ const ids=Object.fromEntries(['launch-screen','launch-skip','launch-content','app','assistant-dock','update-notice'].map(id=>[id,element()]));
+ ids['launch-screen'].querySelector=()=>ids['launch-content'];
+ ids['launch-screen'].getBoundingClientRect=()=>({left:10,top:20,width:390,height:844});
+ ids['launch-content'].getBoundingClientRect=()=>({left:58,top:145,width:292,height:549});
  const root=element();ids['assistant-dock'].inert=true;
  const motion={matches:reduce,addEventListener:(n,f)=>motionListeners.set(n,f),removeEventListener:n=>motionListeners.delete(n)};
  const document={getElementById:id=>ids[id],documentElement:root,addEventListener:(n,f)=>keys.set(n,f),removeEventListener:n=>keys.delete(n)};
@@ -32,4 +35,13 @@ test('enabling reduced motion mid-opening stops movement; lock or errors can dis
 });
 test('opening is outside financial app markup and loads before financial initialization',()=>{
  const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8');assert(html.indexOf('id="launch-screen"')<html.indexOf('id="app"'));assert(html.indexOf('src="launch.js"')<html.indexOf('src="app.js"'));assert.match(html,/ما غرسناه بالأمس/);assert.match(html,/بدأ اليوم يؤتي ثماره/);assert.match(html,/translate="no"/);assert(!/DirhayaStorage|localStorage|indexedDB/.test(source));
+});
+
+test('final fade keeps content at its measured coordinates until the whole layer is removed',async()=>{
+ const e=environment(),screen=e.ids['launch-screen'],content=e.ids['launch-content'];
+ const release=e.root.classList.remove;e.root.classList.remove=(...names)=>{assert(screen.removed,'remove the layer before restoring page layout');release(...names)};
+ e.advance(3050);assert.equal(content.style.position,'absolute');assert.equal(content.style.left,'48px');assert.equal(content.style.top,'125px');assert.equal(content.style.width,'292px');assert.equal(content.style.height,'549px');assert.equal(content.style.margin,'0');assert(!screen.removed);
+ e.advance(349);assert(!screen.removed);e.advance(1);await e.api.finished;assert(screen.removed);assert(screen.classList.contains('is-playing'),'do not reset entrance transforms during handoff');
+ const css=fs.readFileSync(require.resolve('../public/launch.css'),'utf8'),exit=css.match(/#launch-screen\.is-leaving\{([^}]+)\}/)[1];
+ assert.match(exit,/opacity:0/);assert(!/transform|position|inset|margin|display/.test(exit));assert(!css.includes('@keyframes ghars-depart'));
 });

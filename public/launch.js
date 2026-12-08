@@ -12,7 +12,9 @@
  function dismiss(){
   if(finished)return;
   finished=true;clearTimeout(holdTimer);clearTimeout(exitTimer);
-  screen.hidden=true;screen.classList.remove('is-playing','is-leaving');
+  // Remove the whole layer before releasing scroll/layout or entrance styles.
+  // In particular, do not reset animated children in a visible WebKit frame.
+  screen.hidden=true;screen.remove();
   root.classList.remove('ghars-launching','ghars-launch-revealing');
   protectedElements.forEach((el,i)=>{el.inert=previousInert[i]});
   skip.removeEventListener('click',dismiss);
@@ -33,6 +35,11 @@
  reduced.addEventListener?.('change',onMotion);
  holdTimer=setTimeout(()=>{
   if(reduced.matches){dismiss();return}
+  const content=screen.querySelector('.launch-content');
+  if(content){
+   const bounds=content.getBoundingClientRect(),frame=screen.getBoundingClientRect();
+   Object.assign(content.style,{position:'absolute',left:(bounds.left-frame.left)+'px',top:(bounds.top-frame.top)+'px',width:bounds.width+'px',height:bounds.height+'px',margin:'0'});
+  }
   root.classList.add('ghars-launch-revealing');
   screen.classList.add('is-leaving');
   exitTimer=setTimeout(dismiss,350);
