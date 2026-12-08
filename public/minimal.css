@@ -28,3 +28,35 @@ body.glass .card,body.glass .dashboard-fold,body.glass .theme-option,body.glass 
 @media(max-width:800px){.workspace{padding-inline:20px}.topbar{height:calc(62px + env(safe-area-inset-top))}.page-heading{margin:12px 0 8px}.page-heading h1{font-size:calc(22px * var(--text-scale,1))}.page-heading .btn{min-height:44px;padding:8px 12px;font-size:12px;background:transparent;color:var(--accent-dark);border:0}.quick-heading .text-btn{min-height:36px}.quick-buttons{gap:0 6px}.quick-buttons>button{min-height:68px}.home-dashboard .week-card{margin-top:18px}.bottom-nav{background:var(--bg);border-top:1px solid var(--line)}.bottom-tab{min-height:48px;min-width:0}.bottom-tab>span:last-child{font-size:calc(10px * var(--text-scale,1))}.topbar .brand-symbol{width:25px;height:30px}.topbar .mobile-brand .wordmark{font-size:26px}.home-dashboard .wealth-bottom b{font-size:calc(19px * var(--text-scale,1))}.large-text .font-options,.larger-text .font-options{grid-template-columns:1fr}}
 @media(max-width:370px){.workspace{padding-inline:14px}.transaction-value b{font-size:calc(12px * var(--text-scale,1))}.charity-summary strong{font-size:calc(15px * var(--text-scale,1))}.topbar .pill{font-size:9px;padding:5px 7px}.quick-buttons>button span{font-size:calc(12px * var(--text-scale,1))}.font-options{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Soft cards: consistent gutters, intrinsic heights, no fixed positioning. */
+#page-content .home-dashboard{--card-gap:16px;min-width:0}
+#page-content .home-dashboard .card,#page-content .home-dashboard .dashboard-fold,#page-content .home-dashboard .overview-utilities>button{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:0 3px 16px #253d2c05!important;min-width:0;max-width:100%;box-sizing:border-box}
+#page-content .home-dashboard .quick-expenses{margin:0 0 var(--card-gap)}
+#page-content .home-dashboard .quick-heading{margin-bottom:10px}
+#page-content .home-dashboard .quick-buttons{gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#page-content .home-dashboard .quick-buttons>button{background:var(--surface);border:1px solid var(--line);border-radius:14px;min-height:82px;padding:12px 6px;min-width:0;max-width:100%}
+#page-content .home-dashboard .quick-buttons>button:hover{background:var(--panel)}
+#page-content .home-dashboard .wealth-card{padding:18px;margin:0}
+#page-content .home-dashboard .wealth-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+#page-content .home-dashboard .wealth-bottom>div{min-width:0}
+#page-content .home-dashboard .week-card{margin:var(--card-gap) 0 0;padding:16px}
+#page-content .home-dashboard .week-title{gap:10px}
+#page-content .home-dashboard .week-title>div:first-child{min-width:0}
+#page-content .home-dashboard .week-totals{margin:12px 0}
+#page-content .home-dashboard .charity-summary{padding:16px;margin:var(--card-gap) 0;gap:12px;width:100%}
+#page-content .home-dashboard .charity-summary strong{max-width:45%;overflow-wrap:anywhere}
+#page-content .home-dashboard .compact-section{margin:var(--card-gap) 0}
+#page-content .home-dashboard .section-title{margin-bottom:10px}
+#page-content .home-dashboard .activity-card{padding:2px 16px}
+#page-content .home-dashboard .transaction-value{max-width:45%;overflow-wrap:anywhere}
+#page-content .home-dashboard .dashboard-fold{margin:var(--card-gap) 0;overflow:hidden}
+#page-content .home-dashboard .dashboard-fold>summary{padding:14px 16px;gap:12px}
+#page-content .home-dashboard .dashboard-fold-body{padding:0 16px 16px;min-width:0}
+#page-content .home-dashboard .overview-utilities{gap:12px;margin-top:var(--card-gap)}
+#page-content .home-dashboard .overview-utilities>button{padding:12px 6px;min-height:86px}
+body.glossy #page-content .home-dashboard{background:transparent;border:0;padding:0;box-shadow:none;margin-inline:auto}
+body.glossy #page-content .home-dashboard .card,body.glossy #page-content .home-dashboard .dashboard-fold,body.glossy #page-content .home-dashboard .overview-utilities>button{border-color:rgba(255,255,255,.9)!important;box-shadow:0 6px 22px #365e5610,inset 0 1px 0 #fff!important}
+@media(max-width:400px){#page-content .home-dashboard .week-title{flex-wrap:wrap}#page-content .home-dashboard .quick-buttons{gap:10px}#page-content .home-dashboard .wealth-card,#page-content .home-dashboard .week-card{padding:14px}#page-content .home-dashboard .wealth-bottom{gap:12px}#page-content .home-dashboard .overview-utilities{gap:10px}}
+@media(max-width:600px){.large-text #page-content .home-dashboard .quick-buttons,.larger-text #page-content .home-dashboard .quick-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.larger-text #page-content .home-dashboard .wealth-bottom{grid-template-columns:1fr}.larger-text #page-content .home-dashboard .overview-utilities{grid-template-columns:1fr}}
+@media(prefers-reduced-transparency:reduce){body.glossy #page-content .home-dashboard .card,body.glossy #page-content .home-dashboard .dashboard-fold{background:#f2f8f5!important;box-shadow:none!important}}
