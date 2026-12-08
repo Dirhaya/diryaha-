@@ -19,7 +19,8 @@ function money(input,{negative=false,zero=false}={}){
  if(!Number.isSafeInteger(result)||Math.abs(result)>MAX_MONEY)fail('That amount is outside the supported range.');
  if(!negative&&result<0)fail('Enter a positive amount.');if(!zero&&result===0)fail('Enter an amount above zero.');return result;
 }
-function format(cents,decimals=2){if(!Number.isSafeInteger(cents))fail('Invalid stored amount.');return new Intl.NumberFormat('en-AE',{minimumFractionDigits:decimals,maximumFractionDigits:2}).format(cents/100)}
+const moneyFormatters=new Map();
+function format(cents,decimals=2){if(!Number.isSafeInteger(cents))fail('Invalid stored amount.');let formatter=moneyFormatters.get(decimals);if(!formatter){formatter=new Intl.NumberFormat('en-AE',{minimumFractionDigits:decimals,maximumFractionDigits:2});if([0,1,2].includes(decimals))moneyFormatters.set(decimals,formatter)}return formatter.format(cents/100)}
 function localDate(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T12:00:00');return Number.isFinite(d.getTime())&&localDate(d)===s}
 function cleanName(s,label='Name',max=70){if(typeof s!=='string'||!s.trim()||s.trim().length>max)fail(`${label} must be between 1 and ${max} characters.`);return s.trim()}

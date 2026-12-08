@@ -1,4 +1,7 @@
 /* Open Ghars dashboard. Fonts are device-local and work offline. */
+@media(prefers-reduced-motion:no-preference){.quick-buttons>button,.btn,.bottom-tab,.icon-btn,.overview-utilities>button{transition:transform 100ms cubic-bezier(.2,.7,.2,1)}.quick-buttons>button:active,.btn:active,.bottom-tab:active,.icon-btn:active,.overview-utilities>button:active{transform:scale(.975)}}
+/* Blur only fixed chrome/sheets, never every scrolling card. No permanent GPU layers. */
+body.glossy .card,body.glossy .theme-option,body.glossy .font-option{backdrop-filter:none;-webkit-backdrop-filter:none}
 .home-card-balance{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:64px;text-align:start;border-top:1px solid var(--line);padding:14px 0 0;margin-top:16px}
 .home-card-balance .home-card-label,.home-card-balance>span:not(.home-card-symbol){flex:1;min-width:0}
 .home-card-balance small,.home-card-balance b{display:block;line-height:1.4}.home-card-balance small{font-size:calc(10px * var(--text-scale,1));color:var(--muted)}.home-card-balance b{font-size:calc(13px * var(--text-scale,1));font-weight:500;overflow-wrap:anywhere}

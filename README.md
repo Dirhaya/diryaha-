@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.20.0** — A compact Home card-balance row shows the chosen debit card’s linked bank balance. Tap to switch the Home card without changing default payment. No extra money is added to totals. See [release notes](guide/RELEASE-1.20.md).
+**Current release: 1.21.0** — Subtle page/sheet motion, cached amount formatting, same-tab redraw avoidance and batched viewport updates. Reduce Motion is respected. No refresh-rate or frame-rate guarantee. See [release notes](guide/RELEASE-1.21.md).
 
 # Dirhaya · درهايا
 
