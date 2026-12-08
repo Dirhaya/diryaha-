@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.19.2** — Soft-edged dashboard cards, consistent gutters and larger-text wrapping. Fonts, all five themes and existing financial records are preserved. See [release notes](guide/RELEASE-1.19.2.md).
+**Current release: 1.20.0** — A compact Home card-balance row shows the chosen debit card’s linked bank balance. Tap to switch the Home card without changing default payment. No extra money is added to totals. See [release notes](guide/RELEASE-1.20.md).
 
 # Dirhaya · درهايا
 
