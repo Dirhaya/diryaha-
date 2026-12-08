@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.18.0** — Amount-only pending inbox, ADIB-shaped debit/credit parsing and a local Shortcuts queue-file importer. Classify as expense, transfer or income before recording. File selection remains manual; no background bank connection is installed. See [release notes](guide/RELEASE-1.18.md).
+**Current release: 1.19.0** — Open, unboxed Overview with quick expenses, money summary, weekly overview, charity and recent activity first. Four offline font styles and Warm sand, Soft grey, Sage and Night themes. Records are preserved. See [release notes](guide/RELEASE-1.19.md).
 
 # Dirhaya · درهايا
 
