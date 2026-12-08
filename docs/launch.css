@@ -1,0 +1,49 @@
+/* Fixed warm-sand launch identity, independent of the saved dashboard theme. */
+@font-face{font-family:GharsLaunchNaskh;src:url('fonts/ghars-naskh-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:GharsLaunchNaskh;src:url('fonts/ghars-naskh-bold.ttf') format('truetype');font-weight:700;font-display:swap}
+html.ghars-launching{overflow:hidden}
+.ghars-launching:not(.ghars-launch-revealing) #app,.ghars-launching:not(.ghars-launch-revealing) #assistant-dock,.ghars-launching:not(.ghars-launch-revealing) #update-notice{visibility:hidden}
+#launch-screen[hidden]{display:none}
+#launch-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:#f8f5ed;color:#293a2b;color-scheme:light;padding:calc(35px + env(safe-area-inset-top)) 20px calc(76px + env(safe-area-inset-bottom));isolation:isolate}
+#launch-screen *{box-sizing:border-box}
+#launch-screen .launch-content{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(100%,390px);margin:auto;z-index:1}
+#launch-screen .launch-tree{display:block;width:81px;height:111px;flex:none;color:#798566;overflow:visible;margin:0 0 6px}
+#launch-screen .launch-stem{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#launch-screen .launch-leaf{fill:currentColor;transform-box:fill-box;transform-origin:50% 100%}
+#launch-screen .launch-leaf-left{fill:#909977}
+#launch-screen .launch-vein{fill:none;stroke:#f8f5ed;stroke-width:.65;stroke-linecap:round;opacity:.65}
+#launch-screen .launch-name{font-family:GharsLaunchNaskh,'Geeza Pro','Traditional Arabic',serif;font-size:92px;font-weight:700;line-height:1.3;letter-spacing:0;margin:0;padding:0 7px;color:#293a2b}
+#launch-screen .launch-latin{font:12px/1.5 Georgia,serif;letter-spacing:.52em;padding-inline-start:.52em;margin:-5px 0 0;color:#4c5844}
+#launch-screen .launch-quote{width:100%;margin:40px 0 0}
+#launch-screen blockquote{font:400 clamp(23px,6.4vw,28px)/1.85 GharsLaunchNaskh,'Geeza Pro','Traditional Arabic',serif;color:#354333;margin:0}
+#launch-screen blockquote span{display:block}
+#launch-screen .launch-author{font:400 15px/1.9 GharsLaunchNaskh,'Geeza Pro','Traditional Arabic',serif;color:#696f5c;margin:15px 0 0}
+#launch-screen .launch-prayer{font:400 12px/1.6 GharsLaunchNaskh,'Geeza Pro','Traditional Arabic',serif;color:#737a68;margin:2px 0 0}
+#launch-screen .launch-dunes{position:absolute;inset:auto -5% 0;width:110%;height:28%;color:#b6a984;opacity:.14;pointer-events:none;z-index:0}
+#launch-screen .launch-skip{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:100px;min-height:44px;padding:8px 15px;border:0;border-radius:22px;background:transparent;color:#58664e;font:13px/1.4 system-ui,sans-serif;z-index:2;cursor:pointer}
+#launch-screen .launch-skip:focus-visible{outline:2px solid #526c44;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ #launch-screen.is-playing .launch-stem{stroke-dasharray:1;stroke-dashoffset:1;animation:ghars-draw .65s cubic-bezier(.22,1,.36,1) both}
+ #launch-screen.is-playing .launch-leaf{animation:ghars-leaf .65s cubic-bezier(.22,1,.36,1) both}
+ #launch-screen.is-playing .launch-leaf-left{animation-delay:.16s}
+ #launch-screen.is-playing .launch-leaf-right{animation-delay:.25s}
+ #launch-screen.is-playing .launch-name{animation:ghars-rise .65s .16s cubic-bezier(.22,1,.36,1) both}
+ #launch-screen.is-playing .launch-latin{animation:ghars-rise .65s .28s cubic-bezier(.22,1,.36,1) both}
+ #launch-screen.is-playing .launch-quote{animation:ghars-rise .55s .48s cubic-bezier(.22,1,.36,1) both}
+ #launch-screen.is-leaving{animation:ghars-depart .35s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
+}
+#launch-screen.is-still,#launch-screen.is-still *{animation:none!important}
+#launch-screen.is-still .launch-stem{stroke-dashoffset:0!important}
+@keyframes ghars-draw{to{stroke-dashoffset:0}}
+@keyframes ghars-leaf{from{opacity:0;transform:scale(.7) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes ghars-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ghars-depart{to{opacity:0}}
+@media(max-width:360px),(max-height:640px){
+ #launch-screen{padding-top:calc(18px + env(safe-area-inset-top))}
+ #launch-screen .launch-tree{width:65px;height:91px}
+ #launch-screen .launch-name{font-size:76px}
+ #launch-screen .launch-quote{margin-top:22px}
+ #launch-screen blockquote{font-size:23px}
+ #launch-screen .launch-author{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#launch-screen,#launch-screen *{animation:none!important}#launch-screen .launch-stem{stroke-dashoffset:0!important}}

@@ -14,10 +14,28 @@
  <link rel="manifest" href="manifest.webmanifest">
  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+ <link rel="preload" href="fonts/ghars-naskh-regular.ttf" as="font" type="font/ttf" crossorigin>
+ <link rel="preload" href="fonts/ghars-naskh-bold.ttf" as="font" type="font/ttf" crossorigin>
  <link rel="stylesheet" href="styles.css">
  <link rel="stylesheet" href="minimal.css">
+ <link rel="stylesheet" href="launch.css">
 </head>
 <body>
+ <section id="launch-screen" aria-label="Ghars opening" translate="no" hidden>
+  <svg class="launch-dunes" viewBox="0 0 430 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 86C110 28 211 166 430 71V220H0Z" fill="currentColor"/><path d="M0 160C139 47 281 202 430 109" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M0 180C180 122 270 155 430 148" fill="none" stroke="currentColor" stroke-width=".7"/></svg>
+  <div class="launch-content">
+   <svg class="launch-tree" viewBox="0 0 90 126" aria-hidden="true"><path class="launch-stem" pathLength="1" d="M40 121C39 99 41 77 48 56C52 43 55 26 55 15"/><path class="launch-stem" pathLength="1" d="M44 77C38 66 30 58 18 53"/><g class="launch-leaf launch-leaf-left"><path d="M39 72C23 69 11 54 9 39C29 42 40 51 39 72Z"/><path class="launch-vein" d="M37 68C29 60 23 52 15 45"/></g><g class="launch-leaf launch-leaf-right"><path d="M51 44C47 25 61 12 74 5C73 24 67 38 51 44Z"/><path class="launch-vein" d="M54 39C60 28 65 18 70 11"/></g></svg>
+   <h1 class="launch-name" lang="ar" dir="rtl">غرس</h1>
+   <p class="launch-latin" lang="en" dir="ltr">GHARS</p>
+   <div class="launch-quote" lang="ar" dir="rtl">
+    <!-- Exact excerpt from Sheikh Zayed's statement on women's progress, WAM, 2 November 2005; see guide/RELEASE-1.22.md. -->
+    <blockquote><span>«ما غرسناه بالأمس</span><span>بدأ اليوم يؤتي ثماره»</span></blockquote>
+    <p class="launch-author">الشيخ زايد بن سلطان آل نهيان</p>
+    <p class="launch-prayer">رحمه الله</p>
+   </div>
+  </div>
+  <button id="launch-skip" class="launch-skip" type="button" lang="en" dir="ltr">Skip intro</button>
+ </section>
  <div id="app"><div class="boot"><div class="wordmark">غرس</div><p>Your money, growing.</p><small>Opening your private space…</small></div></div>
  <div id="update-notice" class="update-notice" role="status" hidden></div>
  <aside id="assistant-dock" aria-label="Floating offline assistant"></aside>
@@ -27,6 +45,7 @@
  <input id="restore-file" type="file" hidden>
  <input id="sms-queue-file" type="file" hidden>
  <noscript><p>Ghars needs JavaScript to calculate balances and save your entries on this device.</p></noscript>
+ <script src="launch.js"></script>
  <script src="core.js"></script>
  <script src="storage.js"></script>
  <script src="security.js"></script>

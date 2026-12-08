@@ -134,3 +134,8 @@ No browser automation or physical iPhone was available. RTL/large text, VoiceOve
 ## Version 1.14.0: weekly overviews and spending limits
 
 257 automated tests pass. New checks cover Monday–Sunday boundaries, date-range browsing, category totals, transfer/correction exclusions, tracking compatibility, weekly-limit validation and reset, offline assistant answers, and unchanged account balances when changing a limit. Older settings without a weekly limit remain valid. UI tests use a simulated DOM; real iPhone visual and accessibility checks remain pending.
+# Version 1.22 opening checks
+
+330 automated checks pass. Launch coverage includes the 3.4-second duration, final fade, skip/Escape, reduced motion, interrupted launch cleanup, setup/inbox ordering, no financial reads before passkey unlock, unchanged saved records, and cached scripts/styles/fonts. The self-contained preview embeds all launch assets. Browser visual inspection and physical iPhone acceptance remain outstanding.
+
+On iPhone, update to 1.22.0 and fully close/reopen: check joined Arabic lettering, the complete quote and attribution, safe-area spacing, the transition into the selected theme, Skip intro, and Reduce Motion. Repeat offline after Offline ready. With the device lock enabled, verify the lock follows the opener and requires authentication; opening and skipping must not bypass it.

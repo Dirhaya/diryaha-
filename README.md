@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.21.0** — Subtle page/sheet motion, cached amount formatting, same-tab redraw avoidance and batched viewport updates. Reduce Motion is respected. No refresh-rate or frame-rate guarantee. See [release notes](guide/RELEASE-1.21.md).
+**Current release: 1.22.0** — A 3.4-second opening with the sapling, غرس and the verified Sheikh Zayed excerpt. Skippable, available offline, and compatible with Reduce Motion, setup and the device lock. See [release notes](guide/RELEASE-1.22.md).
 
 # Dirhaya · درهايا
 
