@@ -2,7 +2,7 @@
 (() => {
 const Security=DirhayaSecurity,Reminders=DirhayaReminders,B=DirhayaBackups,I=DirhayaI18n;
 let appLocked=false,authBusy=false,reminderDraft=[];
-const APP_VERSION='1.22.0',APP_BUILD='dirhaya-v1-20261208-06';
+const APP_VERSION='1.22.0',APP_BUILD='dirhaya-v1-20261208-07';
 let preparedBackup=null,filePurpose='restore',lastRenderedDay='',activeSaveForm=null;
 const locale=()=>state?.settings.language==='ar'?'ar-AE':'en-AE';
 const tr=text=>I.text(String(text),state?.settings.language||'en');
