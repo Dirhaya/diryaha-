@@ -2,7 +2,7 @@
 
 Formerly Dirhaya. Same hosted address and device database.
 
-**Current release: 1.22.1** — The opening logo and quote fade out in place before the app appears. The 3.4-second timing, offline use, Reduce Motion and device lock remain supported. See [release notes](guide/RELEASE-1.22.1.md).
+**Current release: 1.22.2** — Expense sheets stay above the iPhone keyboard, follow visible-viewport changes and focus the amount field once without moving the dialog underneath it. See [release notes](guide/RELEASE-1.22.2.md).
 
 # Dirhaya · درهايا
 

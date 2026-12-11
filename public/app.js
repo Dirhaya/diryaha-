@@ -2,7 +2,7 @@
 (() => {
 const Security=DirhayaSecurity,Reminders=DirhayaReminders,B=DirhayaBackups,I=DirhayaI18n;
 let appLocked=false,authBusy=false,reminderDraft=[];
-const APP_VERSION='1.22.1',APP_BUILD='dirhaya-v1-20261208-08';
+const APP_VERSION='1.22.2',APP_BUILD='dirhaya-v1-20261211-01';
 let preparedBackup=null,filePurpose='restore',lastRenderedDay='',activeSaveForm=null;
 const locale=()=>state?.settings.language==='ar'?'ar-AE':'en-AE';
 const tr=text=>I.text(String(text),state?.settings.language||'en');
@@ -58,7 +58,19 @@ const dateLabel=d=>d===C.localDate()?'Today':new Date(d+'T12:00:00').toLocaleDat
 function persistError(error){const message=error?.message||'Something went wrong.';return ['QuotaExceededError','UnknownError','AbortError','InvalidStateError','TransactionInactiveError','NotReadableError'].includes(error?.name)||/quota|disk full|storage (?:is |was )?(?:full|unavailable)|indexeddb/i.test(message)?'The change could not be saved on this device. Your previous data is unchanged. Save a backup, check device storage, and retry.':message}
 function report(error){console.error(error);toast(persistError(error),true)}
 function closeSheet(){if(!working){const sms=$('#sms-text',sheet);if(sms)sms.value='';sheet.close();sheet.classList.remove("ghars-intro");Security.cancel();renderDock()}}
-function openSheet(title,sub,content){const entering=!sheet.open;sheet.classList.remove("ghars-intro");sheet.innerHTML=`<div class="sheet-handle"></div><div class="sheet-head"><h2 id="sheet-title">${esc(title)}</h2>${ib('close','Close','close')}</div>${sub?`<p class="sheet-sub">${esc(sub)}</p>`:''}${content}`;if(!sheet.open)sheet.showModal();if(entering&&!appLocked)softEnter(sheet,12);if(appLocked){const lock=$('#lock-screen');if(lock.open){lock.close();lock.showModal()}}renderDock();const target=$('[autofocus]',sheet);if(target&&innerWidth>800&&!appLocked)setTimeout(()=>target.focus(),30);localize()}
+function openSheet(title,sub,content){
+ const entering=!sheet.open;sheet.classList.remove("ghars-intro");
+ sheet.innerHTML=`<div class="sheet-handle"></div><div class="sheet-head"><h2 id="sheet-title">${esc(title)}</h2>${ib('close','Close','close')}</div>${sub?`<p class="sheet-sub">${esc(sub)}</p>`:''}${content}`;
+ const target=$('[autofocus]',sheet),mobileInput=!!target&&innerWidth<=800;
+ // Finish inserting the calculator and form before opening the keyboard once.
+ // Native autofocus plus a moving dialog can make iOS pan the page underneath it.
+ if(target)target.removeAttribute('autofocus');
+ if(!sheet.open)sheet.showModal();
+ if(entering&&!appLocked&&!mobileInput)softEnter(sheet,12);
+ if(appLocked){const lock=$('#lock-screen');if(lock.open){lock.close();lock.showModal()}}
+ renderDock();localize();
+ if(target&&!appLocked)target.focus({preventScroll:true});
+}
 sheet.addEventListener('close',()=>{Security.cancel();renderDock()});
 sheet.addEventListener('cancel',e=>{if(working)e.preventDefault()});
 sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSheet()}});
@@ -150,7 +162,6 @@ function quickExpenseForm(category){
  const {account,card}=preferredPayment(category);
  openSheet('Quick expense · '+category,'Enter an amount and save. Check the payment account below.',`<form id="quick-expense-form"><div class="amount-field"><label for="quick-amount">Amount · AED</label><div class="amount-entry"><span>AED</span><input id="quick-amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" required autofocus aria-label="Expense amount in AED"></div></div><label class="field">Pay from<select name="payment" required>${paymentOptions(account,card)}</select><small>${state.settings.defaultPayment?'Your default payment account. Change it here for this expense.':'Remembered from your recent expenses, or your first account.'}</small></label><details class="quick-details"><summary>Date &amp; note · optional</summary><label class="field">Date<input name="date" type="date" value="${C.localDate()}" max="${C.localDate()}" required></label><label class="field">Note<input name="note" maxlength="180" placeholder="Optional note"></label></details><p class="quick-caption">Dated today unless you change it. Nothing is recorded until you tap Save expense.</p><div class="sheet-actions">${btn('','Cancel','close')}<button type="submit" class="btn primary">${icon('check')}Save expense</button></div></form>`);
  bindForm('#quick-expense-form',async f=>{const payment=paymentChoice(f.get('payment'));await save({type:'transaction.add',kind:'expense',amount:C.money(f.get('amount')),category,account:payment.account,card:payment.card,date:f.get('date'),note:f.get('note')||''})});
- $('#quick-amount').focus();
 }
 function weeklyOverview(){const w=C.weeklySummary(state,C.localDate(),weekOffset),limit=state.settings.weeklyBudget||0,left=limit-w.spent,label=weekOffset===0?'This week':weekOffset===-1?'Last week':'Earlier week',categories=Object.entries(w.categories).sort((a,b)=>b[1]-a[1]).slice(0,3);return `<section class="card week-card"><div class="week-title"><div><h2>Weekly overview</h2><small>${esc(label)} · ${dateLabel(w.start)} – ${dateLabel(w.end)}</small></div><div class="week-nav"><button class="icon-btn previous-week" data-action="week-prev" aria-label="Previous week">${icon('chevron')}</button><button class="icon-btn" data-action="week-next" aria-label="Next week" ${weekOffset>=0?'disabled':''}>${icon('chevron')}</button></div></div><div class="week-totals"><div><small>Spent</small><b>${amount(w.spent)}</b></div><div><small>${limit?'Left this week':'Income'}</small><b>${amount(limit?left:w.income)}</b></div></div>${limit?`<div class="week-budget"><div class="budget-label"><b>${amount(w.spent)} of ${amount(limit)}</b><button class="text-btn" data-action="weekly-budget">Edit limit</button></div><div class="progress"><i style="width:${Math.min(100,w.spent/limit*100)}%;background:${left<0?'var(--danger)':'var(--accent)'}"></i></div><small class="budget-note">${left>=0?amount(left)+' remaining this week':amount(-left)+' over this week'}</small></div>`:`<button class="week-set-limit" data-action="weekly-budget">Set a weekly spending limit ${icon('arrow')}</button>`}<div class="week-categories">${categories.length?categories.map(([name,value])=>`<span><small>${esc(name)}</small><b>${amount(value)}</b></span>`).join(''):'<small>No expenses recorded this week</small>'}</div><small class="week-footnote">Expenses only · donations, goal payments, transfers and investments excluded</small></section>`}
 function homeView(){const m=C.summary(state),recent=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,3);
@@ -554,9 +565,23 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 window.addEventListener('dirhaya-external-change',async()=>{if(!appLocked&&!demo&&!working){const latest=await S.get();if(latest&&latest.rev!==state?.rev){state=latest;realState=latest;if(latest.settings.hideAmounts){messages=[];clearHelper();renderDock()}if(!sheet.open)render();toast('Updated from another Ghars window.')}}});
 window.addEventListener('online',()=>autoCheckUpdates(true));
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>checkOffline().then(refreshOfflineStatus));
-function updateHeight(){heightFrame=null;const height=window.visualViewport?.height||innerHeight,offset=Math.max(0,innerHeight-height-(window.visualViewport?.offsetTop||0));if(height!==lastViewportHeight){document.documentElement.style.setProperty('--app-height',height+'px');lastViewportHeight=height}if(offset!==lastKeyboardOffset){document.documentElement.style.setProperty('--keyboard-offset',offset+'px');lastKeyboardOffset=offset}}
+function keepSheetFocusVisible(height,top){
+ const active=document.activeElement;
+ if(!active||!sheet.open||!sheet.contains(active)||!active.matches('input,textarea,select'))return;
+ const field=active.getBoundingClientRect(),bounds=sheet.getBoundingClientRect();
+ const upper=Math.max(top,bounds.top)+16,lower=Math.min(top+height,bounds.bottom)-16;
+ if(field.top<upper)sheet.scrollTop-=upper-field.top;
+ else if(field.bottom>lower)sheet.scrollTop+=field.bottom-lower;
+}
+function updateHeight(){
+ heightFrame=null;
+ const viewport=window.visualViewport,height=viewport?.height||innerHeight,top=Math.max(0,viewport?.offsetTop||0),offset=Math.max(0,innerHeight-height-top);
+ if(height!==lastViewportHeight){document.documentElement.style.setProperty('--app-height',height+'px');lastViewportHeight=height}
+ if(offset!==lastKeyboardOffset){document.documentElement.style.setProperty('--keyboard-offset',offset+'px');document.documentElement.classList.toggle('keyboard-open',offset>120);lastKeyboardOffset=offset}
+ keepSheetFocusVisible(height,top);
+}
 function scheduleHeight(){if(heightFrame!==null)return;if(typeof window.requestAnimationFrame!=='function'){updateHeight();return}heightFrame=window.requestAnimationFrame(updateHeight)}
-window.visualViewport?.addEventListener('resize',scheduleHeight);window.addEventListener('resize',scheduleHeight);updateHeight();
+window.visualViewport?.addEventListener('resize',scheduleHeight);window.visualViewport?.addEventListener('scroll',scheduleHeight);window.addEventListener('resize',scheduleHeight);updateHeight();
 
 const botanical='<svg class="botanical" viewBox="0 0 180 220" fill="none" aria-hidden="true"><path d="M82 220Q72 130 110 45M84 180Q35 125 28 95M89 143Q135 118 153 83" stroke="currentColor" stroke-width="2"/><path d="M110 45Q75 4 104 3Q132 26 110 45ZM78 173Q13 154 28 95Q68 108 78 173ZM94 140Q104 77 153 83Q143 128 94 140Z" fill="currentColor" opacity=".25"/><path d="M5 207Q74 176 175 214" stroke="currentColor" opacity=".2"/></svg>';
 function overviewQuote(){return '<section class="ghars-quote" aria-label="Quote by Sheikh Zayed"><p lang="ar" dir="rtl">«وعلينا أن نصبر ونواصل مسيرة البناء»</p><small lang="ar" dir="rtl">الشيخ زايد بن سلطان آل نهيان</small>'+botanical+'</section>'}
